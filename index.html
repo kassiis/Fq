@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Finite Field F2^m – Polynomial Representation</title>
+<style>
+    body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: #f6f9fc;
+        margin: 0;
+        padding: 20px;
+        color: #222;
+        line-height: 1.6;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    h1, h2 {
+        color: #2c3e50;
+    }
+
+    code {
+        background: #eef;
+        padding: 2px 5px;
+        border-radius: 5px;
+    }
+
+    pre {
+        background: #1e1e1e;
+        color: #eee;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 15px;
+    }
+
+    .note {
+        background: #dff0ff;
+        border-left: 4px solid #3498db;
+        padding: 10px 15px;
+        margin-bottom: 20px;
+    }
+    .language-python {
+        color: #71ceea;
+    }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Finite Fields F<sub>p</sub><sup>m</sup> Using Polynomial Representation</h1>
+
+<p>
+A finite field <b>F<sub>q</sub></b> exists whenever <b>q = p<sup>m</sup></b>, where <b>p</b> is prime.
+In this example we construct the field:
+</p>
+
+<div class="note">
+<b>F<sub>2</sub><sup>3</sup> → A field with 8 elements, constructed over binary polynomials mod an irreducible polynomial.</b>
+</div>
+
+<h2>1. Representing Elements</h2>
+
+<p>
+Elements of F<sub>2</sub><sup>3</sup> are polynomials with degree &lt; 3, and binary coefficients:
+</p>
+
+<pre>0  
+1  
+x  
+x + 1  
+x²  
+x² + 1  
+x² + x  
+x² + x + 1
+</pre>
+
+<h2>2. Choosing an Irreducible Polynomial</h2>
+
+<p>
+To construct the field, we must choose an irreducible polynomial of degree 3 over F<sub>2</sub>.
+A common choice is:
+</p>
+
+<pre>p(x) = x³ + x + 1</pre>
+
+<p>
+It cannot be factored over F<sub>2</sub>, which makes it suitable for defining F<sub>2</sub><sup>3</sup>.
+</p>
+
+<h2>3. Field Arithmetic</h2>
+
+<h3>Addition</h3>
+<p>Addition is done coefficient-wise modulo 2 → XOR operation.</p>
+
+<h3>Multiplication</h3>
+<ul>
+<li>Multiply polynomials normally</li>
+<li>Reduce modulo <code>p(x)</code></li>
+</ul>
+
+<h3>Example:</h3>
+
+<pre>(x + 1)(x² + x)  
+= x³ + x
+</pre>
+
+Reduction mod <code>x³ + x + 1</code>:
+
+<pre>x³ + x  ≡  (x + 1) + x  = 1</pre>
+Thus:
+<pre>(x + 1)(x² + x) ≡ 1</pre>
+
+<h3>Inverse Example</h3>
+
+<p>
+To find the inverse of <code>x + 1</code>, we look for Q(x) such that:
+</p>
+
+<pre>(x + 1)Q(x) ≡ 1</pre>
+
+We find:
+<pre>Q(x) = x² + x</pre>
+
+So:
+<pre>(x + 1)(x² + x) ≡ 1</pre>
+
+<h2>4. Applications</h2>
+
+<p>Finite fields like F<sub>2</sub><sup>m</sup> are essential in:</p>
+
+<ul>
+<li>Error-correcting codes</li>
+<li>Cryptography (AES, ECC)</li>
+<li>Digital communication</li>
+<li>Checksums and hashing</li>
+</ul>
+
+<p>
+They allow binary data to be manipulated with strong algebraic guarantees.
+</p>
+
+<hr>
+
+<h2>Python Implementation</h2>
+
+<pre class="language-python">
+# Finite Field F2^3 using polynomial basis and irreducible polynomial x^3 + x + 1
+
+MOD_POLY = 0b1011     # Binary for x^3 + x + 1
+FIELD_SIZE = 8        # 2^3 elements
+
+def gf_add(a, b):
+    """
+    Add two field elements in F2^3.
+    Addition is XOR since coefficients are mod 2.
+    """
+    return a ^ b
+
+def gf_mul(a, b):
+    """
+    Multiply two elements in F2^3:
+    1. Multiply normally as binary polynomials
+    2. Reduce intermediate result modulo the irreducible polynomial
+    """
+    result = 0
+
+    # Polynomial multiplication via bit shifting
+    for i in range(3):                # field is 3 bits wide
+        if b & (1 << i):
+            result ^= a << i
+
+    # Reduction modulo x^3 + x + 1
+    for i in range(5, 2, -1):         # possible degrees: 5 → 3
+        if result & (1 << i):
+            result ^= MOD_POLY << (i - 3)
+
+    return result
+
+# Example multiplication:
+a = 0b010  # x
+b = 0b011  # x + 1
+
+print("a * b =", bin(gf_mul(a, b)))   # Expected: 0b001 → 1
+</pre>
+
+</div>
+</body>
+</html>
