@@ -33,14 +33,13 @@
     }
 
     pre {
-        background: #1e1e1e;
-        color: #eee;
+        background: #000000;
+        color: #21e69b;
         padding: 15px;
         border-radius: 8px;
         overflow-x: auto;
         font-size: 15px;
     }
-
     .note {
         background: #dff0ff;
         border-left: 4px solid #3498db;
@@ -50,92 +49,160 @@
     .language-python {
         color: #71ceea;
     }
+    #proof {
+
+        color: rgb(131, 81, 218);
+    }
 
 </style>
 </head>
 <body>
 <div class="container">
-
 <h1>Finite Fields F<sub>p</sub><sup>m</sup> Using Polynomial Representation</h1>
-
-<p>
+    
+<div class="note">
+<p style="white-space: pre;">
 A finite field <b>F<sub>q</sub></b> exists whenever <b>q = p<sup>m</sup></b>, where <b>p</b> is prime.
-In this example we construct the field:
+can be constructed using sets of numbers 
+Example: F<sub>7</sub> (field with 9 elements) : {0,1,2,3,4,5,6}
+and it is closed under addition modulo 7, multiplication modulo 7.</p>
+
+<p style="white-space: pre;"> Other Example is <b>F</b><sub>9</sub>
+if we write it with set of numbers, it will be {0,1,2,3,4,5,6,7,8}
+but it is not closed under multiplication modulo 9, because 3 * 3 = 9 ≡ 0 (mod 9), and 3 has no multiplicative inverse in this set.
+</p>
+</div>
+<p style="white-space: pre;"> So we use polynomials to represent elements of F<sub>p</sub><sup>m</sup>.
 </p>
 
 <div class="note">
-<b>F<sub>2</sub><sup>3</sup> → A field with 8 elements, constructed over binary polynomials mod an irreducible polynomial.</b>
+<b>F<sub>9</sub> or <b>F<sub>3</sub><sup>2</sup> → A field with 9 elements, constructed over ternary polynomials mod an irreducible polynomial.</b>
 </div>
 
 <h2>1. Representing Elements</h2>
 
 <p>
-Elements of F<sub>2</sub><sup>3</sup> are polynomials with degree &lt; 3, and binary coefficients:
+Elements of F<sub>3</sub><sup>2</sup> are polynomials with degree &lt; 2, and ternary coefficients(0,1,2):
 </p>
 
-<pre>0  
-1  
-x  
-x + 1  
-x²  
-x² + 1  
-x² + x  
-x² + x + 1
+<pre>0     x         2x  
+1     x + 1     2x + 1 
+2     x + 2     2x + 2
 </pre>
 
-<h2>2. Choosing an Irreducible Polynomial</h2>
+<h2> Field Arithmetic</h2>
 
-<p>
-To construct the field, we must choose an irreducible polynomial of degree 3 over F<sub>2</sub>.
+<h2>Addition</h2>
+<p>Addition is done coefficient-wise dmoulo 3.</p>
+<h3>Example:</h3>
+<pre>(2x + 2) + (x + 2)
+    = 3x + 4
+    ≡ 0x + 1 ( in mod 3)
+    = 1
+</pre>
+<h2>Multiplication</h2>
+<p class="note" style="white-space: pre;"> since if we multiply two elements, of the field, the degree can exceed 2,
+    Ex:
+       (2x + 1) + (x + 1) = 2x² + 3x + 1 ≡ 2x² + 1 wich is not in the field.
+    so we take the remainder when dividing by an irreducible polynomial of degree 2.
+
+</p>
+<h3> Choosing an Irreducible Polynomial</h3>
+
+<p style="white-space: pre;">
+    To construct the field, we must choose an irreducible polynomial of degree 2 over F<sub>3</sub>.
 A common choice is:
 </p>
 
-<pre>p(x) = x³ + x + 1</pre>
-
+<pre>p(x) = x² + 1</pre>
+<P>We know that x² + 1 has no roots in F<sub>3</sub>, so it is irreducible.
+<a href="#proof" style="color: rgb(49, 160, 215);">proof</a></P>
 <p>
-It cannot be factored over F<sub>2</sub>, which makes it suitable for defining F<sub>2</sub><sup>3</sup>.
+It cannot be factored over F<sub>3</sub>, which makes it suitable for defining F<sub>3</sub><sup>2</sup>.
 </p>
 
-<h2>3. Field Arithmetic</h2>
-
-<h3>Addition</h3>
-<p>Addition is done coefficient-wise modulo 2 → XOR operation.</p>
-
-<h3>Multiplication</h3>
+<p><b>Steps:</b></p>
 <ul>
 <li>Multiply polynomials normally</li>
-<li>Reduce modulo <code>p(x)</code></li>
+<li>Reduce modulo <code> x² + 1</code></li>
 </ul>
 
 <h3>Example:</h3>
 
-<pre>(x + 1)(x² + x)  
-= x³ + x
+<pre>(2x + 1)(x + 1)
 </pre>
-
-Reduction mod <code>x³ + x + 1</code>:
-
-<pre>x³ + x  ≡  (x + 1) + x  = 1</pre>
-Thus:
-<pre>(x + 1)(x² + x) ≡ 1</pre>
-
+    Reduction mod <code>x² + 1</code>:
+<pre>(2x + 1)(x + 1)
+    = 2x² + 2x + x + 1 
+    = 2x² + 1
+    = 2(x² + 1) + 2 => 2x² + 2 + 2 => 2x² + 4  => 2x² + 1
+    ≡ 2 ( in mod 3)
+    = 2
+</pre>
 <h3>Inverse Example</h3>
-
-<p>
-To find the inverse of <code>x + 1</code>, we look for Q(x) such that:
+<p style="white-space: pre;">
+To find the inverse of <code>x</code> for example, we look for Y such that:
 </p>
 
-<pre>(x + 1)Q(x) ≡ 1</pre>
-
+<pre>x(Y) ≡ 1</pre>
+where Y is one of the field elements.
 We find:
-<pre>Q(x) = x² + x</pre>
+<pre>x(2x) = 2x²
+    = 2(x² + 1) + 1
+    ≡ 1 (mod x² + 1)
+</pre>
 
 So:
-<pre>(x + 1)(x² + x) ≡ 1</pre>
+<pre>the inverse of x is 2x</pre>
+<hr>
 
+<h2>Python Implementation</h2>
+
+<pre class="language-python">
+    # Finite Field F3^2 using polynomial basis and irreducible polynomial x^2 + 1
+   
+   def gf_add(a, b):
+    return ((a[0] + b[0]) % 3, (a[1] + b[1]) % 3)
+
+
+    
+    def gf_mul(a, b):
+    
+    #Multiply two elements in GF(9) = Z3[x], where α^2 + 1 = 0.
+    #Each element is represented as a tuple (x, y) -> x + y*α
+    
+    x1, y1 = a
+    x2, y2 = b
+    
+    # Multiply 
+    new_x = (x1 * x2 + 2 * y1 * y2) % 3  # α^2 ≡ 2
+    new_y = (x1 * y2 + y1 * x2) % 3      # coefficient of α
+    
+    return (new_x, new_y)
+    
+    # Example usage:
+    a = (2, 1)  # 2 + α
+    b = (2, 2)  # 2 + 2α
+
+    print("a + b =", gf_add(a, b))
+    print("a * b =", gf_mul(a, b))  
+    => Output: 
+               a + b = (1, 0) # 1 + 0α
+               a * b = (1, 0) # 1 + 0α
+</pre> <ul>
+<li>(2 + α) + (2 + 2α) ≡ 1</li>
+<li>(2 + α)(2 + 2α) ≡ 1</li>
+</ul>
+<h2>Conclusion</h2>
+<p class="note"style="white-space: pre;">A suitable field is  {Z}_3[x] &lt; x^2 + 1 >.
+                      Elements of the field are:
+                             0, 1, 2, x, x+1, x+2, 2x, 2x+1, 2x+2.
+
+                    We add and multiply coefficients modulo 3.
+                     <strong>then</strong> take the remainder when dividing by x^2 + 1.</p>
 <h2>4. Applications</h2>
-
-<p>Finite fields like F<sub>2</sub><sup>m</sup> are essential in:</p>
+<div class="note">
+<p>Finite fields like F<sub>3</sub><sup>m</sup> are essential in:</p>
 
 <ul>
 <li>Error-correcting codes</li>
@@ -143,54 +210,40 @@ So:
 <li>Digital communication</li>
 <li>Checksums and hashing</li>
 </ul>
-
+</div>
 <p>
 They allow binary data to be manipulated with strong algebraic guarantees.
 </p>
+<h2 style="text-align: center;"><b>Credits</b></h2>
+<section id="proof">
 
-<hr>
+    <h2><strong >proof </strong><strong> that  x² + 1 is Irreducible over ℤ₃</strong></h2>
+    <p style="white-space: pre;">Suppose x² + 1 is reducible.
+        Then x² + 1 = (ax + b)(cx + d) where a, b, c, d
+        take the values 0, 1, or 2.
+        
+        So acx² + (bc + ad)x + bd = x² + 1.
 
-<h2>Python Implementation</h2>
+This means that ac = 1, bd = 1, bc = –ad.
 
-<pre class="language-python">
-# Finite Field F2^3 using polynomial basis and irreducible polynomial x^3 + x + 1
+Thus bdac = –a²d², from which 1 = –a²d².
 
-MOD_POLY = 0b1011     # Binary for x^3 + x + 1
-FIELD_SIZE = 8        # 2^3 elements
+Since −1 is the same as 2 in mod 3, we have:
+a²d² = 2, which is impossible.
 
-def gf_add(a, b):
-    """
-    Add two field elements in F2^3.
-    Addition is XOR since coefficients are mod 2.
-    """
-    return a ^ b
+So x² + 1 is irreducible.</p>
+<p><strong>OR</strong></p>
+<p>Let f(x) = x² + 1.
+</p>Gaph</p>
+    <section class="card">
+    <img src="Fq_graph.jpg" alt="">
+    </section>
+<p>    
+None of f(0), f(−1), f(1), f(−2), f(2) equal 0,
+so f(x) is irreducible.</p>
 
-def gf_mul(a, b):
-    """
-    Multiply two elements in F2^3:
-    1. Multiply normally as binary polynomials
-    2. Reduce intermediate result modulo the irreducible polynomial
-    """
-    result = 0
+</section>
 
-    # Polynomial multiplication via bit shifting
-    for i in range(3):                # field is 3 bits wide
-        if b & (1 << i):
-            result ^= a << i
-
-    # Reduction modulo x^3 + x + 1
-    for i in range(5, 2, -1):         # possible degrees: 5 → 3
-        if result & (1 << i):
-            result ^= MOD_POLY << (i - 3)
-
-    return result
-
-# Example multiplication:
-a = 0b010  # x
-b = 0b011  # x + 1
-
-print("a * b =", bin(gf_mul(a, b)))   # Expected: 0b001 → 1
-</pre>
 
 </div>
 </body>
